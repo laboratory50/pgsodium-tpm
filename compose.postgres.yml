@@ -1,0 +1,27 @@
+services:
+
+  postgres:
+    build:
+      context: ./
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped	 
+    environment:
+      - POSTGRES_DB
+      - POSTGRES_USER
+      - POSTGRES_PASSWORD
+      - TPM_HANDLE=0x81000001
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_volume:/var/lib/postgresql/data
+    devices:
+      - "/dev/tpm0:/dev/tpm0"
+      - "/dev/tpmrm0:/dev/tpmrm0"
+    privileged: true
+    command: postgres -c shared_preload_libraries=pgsodium
+
+volumes:
+  postgres_volume:

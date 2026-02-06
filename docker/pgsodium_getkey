@@ -1,0 +1,13 @@
+#!/bin/bash
+# Скрипт для pgsodium
+set -e # Выход при любой ошибке
+
+# Конфигурация
+PERSISTENT_HANDLE=${TPM_HANDLE:-0x81000000}
+
+if ! tpm2_getcap handles-persistent 2>/dev/null | grep -q "$PERSISTENT_HANDLE"; then
+    echo "ERROR: Key handle $PERSISTENT_HANDLE not found in TPM" >&2
+    exit 1
+fi
+
+tpm2_unseal -c "$PERSISTENT_HANDLE" 2>/dev/null | hexdump -ve '1/1 "%.2x"'
